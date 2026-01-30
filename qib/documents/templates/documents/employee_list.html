@@ -1,0 +1,35 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div class="title">الموظفون</div>
+    <a class="btn" href="/employees/new/">إضافة موظف</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>الموظف</th>
+        <th>فواتير</th>
+        <th>قبض</th>
+        <th>دفع</th>
+        <th>استلام</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for e in employees %}
+      <tr>
+        <td>{{ e.user.get_full_name|default:e.user.username }}</td>
+        <td><span class="pill">{{ e.can_create_invoices|yesno:"مسموح,غير مسموح" }}</span></td>
+        <td><span class="pill">{{ e.can_create_receipts|yesno:"مسموح,غير مسموح" }}</span></td>
+        <td><span class="pill">{{ e.can_create_payment_vouchers|yesno:"مسموح,غير مسموح" }}</span></td>
+        <td><span class="pill">{{ e.can_create_delivery_notes|yesno:"مسموح,غير مسموح" }}</span></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="muted">لا يوجد موظفون</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

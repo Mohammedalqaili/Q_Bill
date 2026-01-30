@@ -1,0 +1,21 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div class="title">سند استلام رقم {{ item.number }}</div>
+    <a class="btn" href="/deliveries/">رجوع</a>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;">
+    <div><div class="muted">التاريخ</div><div>{{ item.date }}</div></div>
+    <div><div class="muted">المستلم</div><div>{{ item.receiver_name }}</div></div>
+    <div><div class="muted">الجهة</div><div>{{ item.customer_name }}</div></div>
+    <div><div class="muted">إنشأها</div><div>{{ item.created_by|default:"-" }}</div></div>
+  </div>
+  {% if item.company.logo %}
+  <div style="margin-top:16px"><img src="{{ item.company.logo.url }}" style="max-height:80px;border-radius:10px;border:1px solid rgba(148,163,184,.2)"></div>
+  {% endif %}
+  {% if item.notes %}<div class="muted" style="margin-top:12px">ملاحظات: {{ item.notes }}</div>{% endif %}
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فاتورة {{ item.number }}</title>
+  <style>
+    @page { size: A5 portrait; margin: 0; }
+    body{font-family:"Tajawal",system-ui,-apple-system,Segoe UI,Roboto;background:#ffffff;color:#0f172a;margin:0;padding:8px;display:flex;justify-content:center;font-size:12px;line-height:1.5}
+    .sheet{width:148mm;max-width:148mm;height:190mm;margin:0 auto;border:1px solid #e5e7eb;border-radius:10px;padding:5mm;box-shadow:0 10px 30px rgba(15,23,42,.06);display:grid;grid-template-rows:auto auto 1fr;background:#fff;position:relative;padding-bottom:32mm;page-break-inside:avoid;overflow:hidden}
+    .header{border-bottom:2px solid #e92f0e;padding-bottom:8px;margin-bottom:8px}
+    .head-wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+    .logo-slot{display:flex;justify-content:center}
+    .logo-slot img{height:52px;width:auto;border-radius:8px;border:1px solid #e5e7eb;background:#fff}
+    .head-card{border:1px solid #e5e7eb;border-radius:8px;padding:8px}
+    .head-title{font-weight:800;color:#e92f0e}
+    .muted-sm{color:#64748b;font-size:11px}
+    .title{font-size:18px;font-weight:800;color:#e92f0e}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .subgrid{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px}
+    .contact{font-size:12px;color:#475569}
+    .content{display:flex;flex-direction:column}
+    table{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px;page-break-inside:auto}
+    th,td{border:1px solid #e5e7eb;padding:4px 6px;text-align:right;font-size:10.5px}
+    th{background:#f8fafc;font-weight:700}
+    .items-table thead th{background:#e92f0e;color:#fff}
+    .total-box{min-width:180px;border:1px solid #e92f0e;border-radius:8px;padding:6px 10px;text-align:right;background:#e92f0e;color:#fff;font-weight:700}
+    tbody, tr{page-break-inside:avoid}
+    .footer{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"notes sign" "red address";gap:6px;align-items:start;direction:ltr;position:absolute;left:5mm;right:5mm;bottom:20mm}
+    .muted{color:#64748b}
+    .sign{min-width:160px;text-align:center}
+    .sign .line{margin-top:22px;border-top:1px dashed #cbd5e1;padding-top:4px}
+    .foot-box{border:1px solid #e5e7eb;border-radius:8px;padding:2px}
+    .foot-box.red{background:#ef4444;color:#fff;border-color:#e92f0e}
+    @media print{
+      .noprint{display:none}
+      html, body{padding:0;margin:0;print-color-adjust: exact;-webkit-print-color-adjust: exact}
+      .sheet{box-shadow:none;width:148mm;height:200mm;padding:4mm;border:1px solid #e5e7eb;page-break-after:avoid;page-break-inside:avoid;overflow:hidden;padding-bottom:28mm}
+      .footer{position:fixed;left:5mm;right:5mm;bottom:10mm;break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="header">
+      <div class="head-wrap">
+        <div class="head-card" style="text-align:right">
+          <div class="head-title">{{ item.company.name|default:"" }}</div>
+          <div class="muted-sm">فاتورة مبيعات</div>
+          <div class="muted-sm">رقم الفاتورة: <strong>{{ item.number }}</strong></div>
+        </div>
+        <div class="logo-slot">
+          {% if item.company.logo %}
+            <img src="{{ item.company.logo.url }}" alt="logo">
+          {% endif %}
+        </div>
+        <div class="head-card" style="text-align:left;direction:ltr">
+          <div class="head-title" style="direction:ltr">{{ item.company.name_en|default:"" }}</div>
+          <div class="muted-sm">Sales Invoice</div>
+          <div class="muted-sm">Invoice Number: <strong>{{ item.number }}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid">
+        <div><span class="muted">التاريخ:</span> {{ item.date }}</div>
+        <div><span class="muted">العميل:</span> {{ item.customer_name }}</div>
+        <div><span class="muted">أنشأها:</span> {{ employee_name }}</div>
+      </div>
+
+      <table class="items-table" style="flex:0 0 auto">
+        <thead>
+          <tr>
+            <th style="width:50px">م</th>
+            <th>اسم المنتج</th>
+            <th style="width:80px">الكمية</th>
+            <th style="width:140px">سعر الوحدة</th>
+            <th style="width:120px">إجمالي القيمة</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in item.items %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ r.name }}</td>
+            <td style="width:80px">{{ r.qty }}</td>
+            <td>{{ r.price }}</td>
+            <td style="width:120px">{{ r.total }}</td>
+          </tr>
+          {% empty %}
+          <tr><td class="muted" colspan="5">لا يوجد بنود</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="margin-top:6px;display:flex;justify-content:flex-end">
+        <div class="total-box">الإجمالي: {{ item.total_amount }}</div>
+      </div>
+      <div style="flex:1 1 auto"></div>
+    </div>
+
+    <div class="footer">
+      <div class="foot-box" style="grid-area:notes">
+        <div class="muted">ملاحظات: {{ item.notes|default:"-" }}</div>
+      </div>
+      <div class="foot-box" style="grid-area:sign;display:flex;align-items:flex-end;justify-content:center">
+        <div class="sign" style="width:100%">
+          <div class="muted">توقيع الموظف</div>
+          <div class="line"></div>
+        </div>
+      </div>
+      <div class="foot-box red" style="grid-area:red">
+        <div style="font-size:11px">{{ item.company.address_en|default:"" }}</div>
+        <div style="font-size:11px">{{ item.company.phone|default:"" }} {% if item.company.email %}• {{ item.company.email }}{% endif %}</div>
+      </div>
+      <div class="foot-box" style="grid-area:address">
+        <div class="contact" style="font-size:11px">{{ item.company.address|default:"" }}</div>
+        <div class="contact" style="font-size:11px">{{ item.company.phone|default:"" }} {% if item.company.email %}• {{ item.company.email }}{% endif %}</div>
+      </div>
+    </div>
+    <div class="noprint" style="text-align:center;margin-top:16px">
+      <button onclick="window.print()" style="padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#0ea5e9;color:white">طباعة</button>
+      <a href="/invoices/" style="margin-inline-start:8px">رجوع</a>
+    </div>
+  </div>
+</body>
+</html>
+
+

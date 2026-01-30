@@ -1,0 +1,22 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div class="title">{{ title }}</div>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form.visible_fields %}
+      <div>
+        <label>{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div>
+      <button class="btn" type="submit">حفظ</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+

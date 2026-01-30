@@ -1,0 +1,29 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div class="title">إعدادات الشركة</div>
+    <div>
+      <a class="btn" href="/company/new/">إضافة</a>
+      <a class="btn" href="/company/edit/">تعديل</a>
+    </div>
+  </div>
+  {% if company %}
+    <div class="grid" style="grid-template-columns:1fr 1fr;">
+      <div><div class="muted">الاسم</div><div>{{ company.name }}</div></div>
+      <div><div class="muted">الاسم بالإنجليزية</div><div>{{ company.name_en|default:"-" }}</div></div>
+      <div><div class="muted">الهاتف</div><div>{{ company.phone|default:"-" }}</div></div>
+      <div><div class="muted">العنوان</div><div>{{ company.address|default:"-" }}</div></div>
+      <div><div class="muted">العنوان بالإنجليزية</div><div>{{ company.address_en|default:"-" }}</div></div>
+      <div><div class="muted">البريد الإلكتروني</div><div>{{ company.email|default:"-" }}</div></div>
+    </div>
+    {% if company.logo %}
+      <div style="margin-top:16px"><img src="{{ company.logo.url }}" style="max-height:100px;border-radius:10px;border:1px solid rgba(148,163,184,.2)"></div>
+    {% endif %}
+  {% else %}
+    <div class="muted">لا توجد بيانات شركة بعد. استخدم زر "إضافة" لإنشاء شركة.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+

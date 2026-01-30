@@ -1,0 +1,31 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div class="title">سندات الدفع</div>
+    <a class="btn" href="/payments/new/">إنشاء سند دفع</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>رقم</th><th>تاريخ</th><th>الجهة</th><th>المبلغ</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td>{{ i.number }}</td>
+        <td>{{ i.date }}</td>
+        <td>{{ i.customer_name }}</td>
+        <td>{{ i.total_amount }}</td>
+        <td><a class="nav-link" href="/payments/{{ i.id }}/">عرض</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="muted">لا توجد سجلات</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

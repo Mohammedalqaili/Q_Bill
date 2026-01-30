@@ -1,0 +1,50 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div class="title">فاتورة رقم {{ item.number }}</div>
+    <div>
+      <a class="btn" href="/invoices/{{ item.id }}/print/" style="margin-inline-start:8px">تصدير للطباعة</a>
+      <a class="btn" href="/invoices/">رجوع</a>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;">
+    <div><div class="muted">التاريخ</div><div>{{ item.date }}</div></div>
+    <div><div class="muted">العميل</div><div>{{ item.customer_name }}</div></div>
+    <div><div class="muted">الإجمالي</div><div>{{ item.total_amount }}</div></div>
+    <div><div class="muted">إنشأها</div><div>{{ item.created_by|default:"-" }}</div></div>
+  </div>
+  {% if item.company.logo %}
+  <div style="margin-top:16px"><img src="{{ item.company.logo.url }}" style="max-height:80px;border-radius:10px;border:1px solid rgba(148,163,184,.2)"></div>
+  {% endif %}
+  {% if item.items %}
+  <div style="margin-top:16px">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px">م</th>
+          <th>اسم المنتج</th>
+          <th style="width:140px">الكمية</th>
+          <th style="width:160px">سعر الوحدة</th>
+          <th style="width:160px">إجمالي القيمة</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in item.items %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ r.name }}</td>
+          <td>{{ r.qty }}</td>
+          <td>{{ r.price }}</td>
+          <td>{{ r.total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% if item.notes %}<div class="muted" style="margin-top:12px">ملاحظات: {{ item.notes }}</div>{% endif %}
+</div>
+{% endblock %}
+
+

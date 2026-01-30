@@ -1,0 +1,21 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div class="title">إنشاء سند دفع</div>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div>
+        <label>{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div>
+      <button class="btn" type="submit">حفظ</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+

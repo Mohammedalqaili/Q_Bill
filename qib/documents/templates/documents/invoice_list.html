@@ -1,0 +1,31 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div class="title">الفواتير</div>
+    <a class="btn" href="/invoices/new/">إنشاء فاتورة</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>رقم</th><th>تاريخ</th><th>العميل</th><th>الإجمالي</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td>{{ i.number }}</td>
+        <td>{{ i.date }}</td>
+        <td>{{ i.customer_name }}</td>
+        <td>{{ i.total_amount }}</td>
+        <td><a class="nav-link" href="/invoices/{{ i.id }}/">عرض</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="muted">لا توجد فواتير</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

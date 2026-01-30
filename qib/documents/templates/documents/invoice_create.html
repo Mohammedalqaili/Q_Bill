@@ -1,0 +1,154 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="card">
+  <div class="title">إنشاء فاتورة</div>
+  <form method="post" id="invoiceForm">
+    {% csrf_token %}
+    <div class="grid" style="grid-template-columns:1fr 1fr;">
+      <div>
+        <label>{{ form.company.label }}</label>
+        {{ form.company }}
+        <div id="companyLogo" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <label>{{ form.number.label }}</label>
+        {{ form.number }}
+      </div>
+      <div>
+        <label>{{ form.date.label }}</label>
+        {{ form.date }}
+      </div>
+      <div>
+        <label>{{ form.customer_name.label }}</label>
+        {{ form.customer_name }}
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div class="title" style="font-size:18px">بنود الفاتورة</div>
+      <table id="itemsTable">
+        <thead>
+          <tr>
+            <th style="width:60px">م</th>
+            <th>اسم المنتج</th>
+            <th style="width:140px">الكمية</th>
+            <th style="width:160px">سعر الوحدة</th>
+            <th style="width:160px">إجمالي القيمة</th>
+            <th style="width:80px"></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+        <button class="btn" type="button" id="addRow">إضافة بند</button>
+        <span class="muted" id="limitHint" style="font-size:12px">الحد الأقصى 7 بنود</span>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 240px;margin-top:16px;align-items:end;">
+      <div>
+        <label>{{ form.notes.label }}</label>
+        {{ form.notes }}
+      </div>
+      <div>
+        <label>{{ form.total_amount.label }}</label>
+        {{ form.total_amount }}
+      </div>
+    </div>
+
+    <input type="hidden" name="items_payload" id="itemsPayload" />
+    <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div class="muted">اسم الموظف: {{ request.user.get_full_name|default:request.user.username }}</div>
+      <button class="btn" type="submit">حفظ وتصدير للطباعة</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+  // company logo preview
+  const companySelect = document.getElementById('id_company');
+  const logoDiv = document.getElementById('companyLogo');
+  const companyMap = {{ company_map|safe }};
+  function renderLogo(){
+    const id = companySelect.value;
+    const url = companyMap[id] || '';
+    logoDiv.innerHTML = url ? `<img src="${url}" style="max-height:70px;border-radius:10px;border:1px solid rgba(148,163,184,.2)">` : '';
+  }
+  if(companySelect){ companySelect.addEventListener('change', renderLogo); renderLogo(); }
+  const tbody = document.querySelector('#itemsTable tbody');
+  const addBtn = document.getElementById('addRow');
+  const totalInput = document.getElementById('id_total_amount');
+  const payload = document.getElementById('itemsPayload');
+
+  function renumber(){
+    [...tbody.querySelectorAll('tr')].forEach((tr,idx)=>{
+      tr.querySelector('.cell-index').textContent = idx+1;
+    });
+  }
+  function compute(){
+    let total = 0;
+    [...tbody.querySelectorAll('tr')].forEach(tr=>{
+      const qty = parseFloat(tr.querySelector('.cell-qty').value||'0');
+      const price = parseFloat(tr.querySelector('.cell-price').value||'0');
+      const line = (qty*price)||0;
+      tr.querySelector('.cell-line').value = line.toFixed(2);
+      total += line;
+    });
+    totalInput.value = total.toFixed(2);
+  }
+  function serialize(){
+    const rows = [...tbody.querySelectorAll('tr')].map(tr=>({
+      name: tr.querySelector('.cell-name').value.trim(),
+      qty: parseFloat(tr.querySelector('.cell-qty').value||'0'),
+      price: parseFloat(tr.querySelector('.cell-price').value||'0'),
+      total: parseFloat(tr.querySelector('.cell-line').value||'0')
+    }));
+    payload.value = JSON.stringify(rows);
+  }
+  function updateAddState(){
+    const count = tbody.querySelectorAll('tr').length;
+    const disabled = count >= 7;
+    addBtn.disabled = disabled;
+    addBtn.style.opacity = disabled ? .6 : 1;
+  }
+  function newRow(){
+    if(tbody.querySelectorAll('tr').length >= 7){ return; }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="cell-index"></td>
+      <td><input class="cell-name" placeholder="اسم المنتج"></td>
+      <td><input class="cell-qty" type="number" step="1" min="0" value="1"></td>
+      <td><input class="cell-price" type="number" step="0.01" min="0" value="0.00"></td>
+      <td><input class="cell-line" type="number" step="0.01" min="0" value="0.00" readonly></td>
+      <td><button type="button" class="nav-link" onclick="this.closest('tr').remove(); renumber(); compute(); serialize();">حذف</button></td>
+    `;
+    tbody.appendChild(tr);
+    renumber();
+    compute();
+    serialize();
+    tr.querySelector('.cell-name').focus();
+    updateAddState();
+  }
+  addBtn.addEventListener('click', newRow);
+  tbody.addEventListener('input', (e)=>{
+    if(e.target.matches('.cell-qty, .cell-price')){ compute(); serialize(); }
+    if(e.target.matches('.cell-name')){ serialize(); }
+  });
+  tbody.addEventListener('click', (e)=>{
+    if(e.target && e.target.closest('button.nav-link')){
+      setTimeout(updateAddState, 0);
+    }
+  });
+  document.getElementById('invoiceForm').addEventListener('submit', function(){
+    compute();
+    serialize();
+  });
+  // start with one row
+  newRow();
+  updateAddState();
+})();
+</script>
+{% endblock %}
+
+

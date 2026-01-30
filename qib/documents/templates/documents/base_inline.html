@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title|default:"النظام" }}</title>
+    <style>
+        :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--text:#e5e7eb;--primary:#22c55e;--accent:#38bdf8;--danger:#ef4444}
+        *{box-sizing:border-box}
+        body{margin:0;font-family:"Tajawal", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";background:linear-gradient(120deg,#0f172a,#0b1224);color:var(--text)}
+        a{color:var(--accent);text-decoration:none}
+        header{position:sticky;top:0;backdrop-filter:saturate(180%) blur(12px);background:rgba(2,6,23,.6);border-bottom:1px solid rgba(148,163,184,.15);z-index:30}
+        .container{max-width:1080px;margin:0 auto;padding:16px}
+        .brand{display:flex;align-items:center;gap:12px}
+        .brand img{width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid rgba(148,163,184,.2)}
+        nav{display:flex;gap:10px;flex-wrap:wrap}
+        .nav-link{padding:10px 14px;border:1px solid rgba(148,163,184,.15);border-radius:10px;color:var(--text);background:rgba(17,24,39,.5)}
+        .nav-link:hover{border-color:rgba(56,189,248,.5);box-shadow:0 0 0 3px rgba(56,189,248,.15) inset}
+        .grid{display:grid;gap:16px}
+        .card{background:linear-gradient(180deg,rgba(17,24,39,.8),rgba(2,6,23,.8));border:1px solid rgba(148,163,184,.15);border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+        .title{font-size:22px;margin:0 0 12px 0;color:#fff}
+        .muted{color:var(--muted)}
+        .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:linear-gradient(180deg,rgba(34,197,94,.15),rgba(34,197,94,.05));color:#d1fae5}
+        .btn:hover{box-shadow:0 0 0 3px rgba(34,197,94,.15) inset}
+        form{display:grid;gap:12px}
+        label{font-size:14px;color:var(--muted)}
+        input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:rgba(2,6,23,.6);color:var(--text)}
+        table{width:100%;border-collapse:separate;border-spacing:0 8px}
+        th,td{text-align:right;padding:10px 12px;border-bottom:1px solid rgba(148,163,184,.15)}
+        .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.2);background:rgba(2,6,23,.6)}
+        footer{margin-top:28px;padding:16px;color:var(--muted);text-align:center}
+    </style>
+</head>
+<body>
+<header>
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div class="brand">
+            {% with company=stats.company|default:None %}{% endwith %}
+            {% if stats and stats.company and stats.company.logo %}
+                <img src="{{ stats.company.logo.url }}" alt="logo">
+            {% endif %}
+            <div>
+                <div style="font-weight:700">نظام إدارة المستندات</div>
+                <div class="muted" style="font-size:12px">فواتير · سندات قبض · سندات دفع · سندات استلام</div>
+            </div>
+        </div>
+        <nav>
+            <a class="nav-link" href="/dashboard/">لوحة التحكم</a>
+            {% if request.user.is_superuser %}
+            <a class="nav-link" href="/company/">الشركة</a>
+            <a class="nav-link" href="/employees/">الموظفون</a>
+            {% endif %}
+            {% if nav.invoices %}<a class="nav-link" href="/invoices/">الفواتير</a>{% endif %}
+            {% if nav.receipts %}<a class="nav-link" href="/receipts/">سندات القبض</a>{% endif %}
+            {% if nav.payments %}<a class="nav-link" href="/payments/">سندات الدفع</a>{% endif %}
+            {% if nav.deliveries %}<a class="nav-link" href="/deliveries/">سندات الاستلام</a>{% endif %}
+            <a class="nav-link" href="/profile/">الملف الشخصي</a>
+            <form method="post" action="/accounts/logout/" style="display:inline">
+              {% csrf_token %}
+              <button type="submit" class="nav-link" style="background:none;cursor:pointer">تسجيل الخروج</button>
+            </form>
+        </nav>
+    </div>
+  </header>
+  <main class="container" style="padding-top:20px;">
+      {{ body_html|safe }}
+      {% block content %}{% endblock %}
+  </main>
+  <footer>
+     
+  </footer>
+  <script>
+    // Simple ripple button effect
+    document.addEventListener('click', function(e){
+      const t = e.target.closest('.btn, .nav-link');
+      if(!t) return;
+      t.style.transform='scale(0.98)';
+      setTimeout(()=>t.style.transform='',120)
+    })
+  </script>
+</body>
+</html>
+
+

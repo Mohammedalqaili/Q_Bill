@@ -1,0 +1,16 @@
+{% extends 'documents/base_inline.html' %}
+{% block content %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+  <div class="card">
+    <div class="title">لوحة التحكم</div>
+    <div class="muted">نظرة عامة على المستندات</div>
+  </div>
+  <div class="card"><div class="muted">الفواتير</div><div style="font-size:28px;font-weight:700">{{ stats.invoices }}</div></div>
+  <div class="card"><div class="muted">سندات القبض</div><div style="font-size:28px;font-weight:700">{{ stats.receipts }}</div></div>
+  <div class="card"><div class="muted">سندات الدفع</div><div style="font-size:28px;font-weight:700">{{ stats.payments }}</div></div>
+  <div class="card"><div class="muted">سندات الاستلام</div><div style="font-size:28px;font-weight:700">{{ stats.deliveries }}</div></div>
+  <div class="card"><div class="muted">الموظفون</div><div style="font-size:28px;font-weight:700">{{ stats.employees }}</div></div>
+</div>
+{% endblock %}
+
+
